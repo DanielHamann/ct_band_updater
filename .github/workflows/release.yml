@@ -55,7 +55,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.22'
+          go-version: 'stable'
 
       - name: Install GCC (required for CGO/Wails)
         run: choco install mingw --yes --no-progress
