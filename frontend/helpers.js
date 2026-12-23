@@ -30,3 +30,10 @@ export function filterPersonsByName(persons, query) {
   const q = query.toLowerCase();
   return persons.filter(p => p.name.toLowerCase().includes(q));
 }
+
+// httpUrl returns url without surrounding space and trailing slash if it is an
+// http or https URL, else ''. Keeps javascript: and other schemes out of links.
+export function httpUrl(url) {
+  const u = String(url ?? '').trim().replace(/\/$/, '');
+  return /^https?:\/\//i.test(u) ? u : '';
+}
