@@ -105,7 +105,14 @@ wails dev
 
 # Build (plattformübergreifend / cross-platform)
 wails build
+
+# Tests (ohne Netzwerk / no network needed)
+go vet ./...
+go test ./...
 ```
+
+Jeder Push auf `main` und jeder Pull Request führt `go vet` und `go test` in GitHub Actions aus.
+Every push to `main` and every pull request runs `go vet` and `go test` in GitHub Actions.
 
 ### Projektstruktur / Project Structure
 
@@ -113,7 +120,8 @@ wails build
 ct_band_updater/
 ├── .github/
 │   └── workflows/
-│       └── release.yml   # CI/CD: macOS + Windows build on tag push
+│       ├── release.yml   # CI/CD: macOS + Windows build on tag push
+│       └── test.yml      # CI: go vet + go test on push and PR
 ├── docs/
 │   └── index.html        # GitHub Pages landing page
 ├── frontend/
@@ -123,6 +131,8 @@ ct_band_updater/
 ├── main.go               # Wails entry point
 ├── app.go                # Backend methods (exposed to frontend)
 ├── ctapi.go              # ChurchTools REST API + assignment logic
+├── ctapi_test.go         # Tests of the update run (fake client)
+├── ctclient_test.go      # Tests of the HTTP client (local test server)
 ├── datastore.go          # JSON persistence + keychain integration
 ├── buildinfo.go          # Build ID (injected via ldflags)
 ├── wails.json            # Wails configuration
