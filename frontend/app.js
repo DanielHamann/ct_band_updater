@@ -1,6 +1,6 @@
 'use strict';
 
-import { isValidDate, formatDateDE, escHtml, filterPersonsByName } from './helpers.js';
+import { isValidDate, formatDateDE, escHtml, filterPersonsByName, httpUrl } from './helpers.js';
 
 // ── State ──────────────────────────────────────────────────────────────────
 let state = {
@@ -100,7 +100,7 @@ function updateCtLink(url) {
   url = (url || '').trim().replace(/\/$/, '');
   const link = document.getElementById('ct-link');
   if (url) {
-    link.href = url;
+    link.href = httpUrl(url) || '#';
     link.textContent = url;
   } else {
     link.href = '#';

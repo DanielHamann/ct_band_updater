@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isValidDate, formatDateDE, escHtml, filterPersonsByName } from './helpers.js';
+import { isValidDate, formatDateDE, escHtml, filterPersonsByName, httpUrl } from './helpers.js';
 
 test('isValidDate accepts real dates in DD.MM.YYYY', () => {
   assert.equal(isValidDate('01.01.2027'), true);
@@ -53,4 +53,16 @@ test('filterPersonsByName matches case-insensitively on part of the name', () =>
 test('filterPersonsByName returns everyone for an empty query', () => {
   const persons = [{ id: 1, name: 'A' }, { id: 2, name: 'B' }];
   assert.deepEqual(filterPersonsByName(persons, ''), persons);
+});
+
+test('httpUrl keeps http and https URLs without trailing slash', () => {
+  assert.equal(httpUrl('https://example.church.tools/'), 'https://example.church.tools');
+  assert.equal(httpUrl('  http://localhost:8080 '), 'http://localhost:8080');
+  assert.equal(httpUrl('HTTPS://Example.church.tools'), 'HTTPS://Example.church.tools');
+});
+
+test('httpUrl drops every other scheme and empty input', () => {
+  for (const s of ['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', 'file:///etc/passwd', 'example.church.tools', '', undefined]) {
+    assert.equal(httpUrl(s), '', String(s));
+  }
 });
