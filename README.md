@@ -89,7 +89,7 @@ Download the latest version from the [Releases page](https://github.com/DanielHa
 
 ### Voraussetzungen / Prerequisites
 
-- [Go 1.22+](https://go.dev/dl/)
+- [Go 1.26.12+](https://go.dev/dl/). Wails v2.13.0 kann mit Go 1.27 keine Bindings erzeugen, für `wails dev` und `wails build` daher Go 1.26 nehmen. / Wails v2.13.0 cannot generate bindings with Go 1.27, so use Go 1.26 for `wails dev` and `wails build`.
 - [Wails v2](https://wails.io)
 - macOS oder Windows
 
@@ -109,11 +109,12 @@ wails build
 # Tests (ohne Netzwerk / no network needed)
 go vet ./...
 go test ./...
+go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 node --test frontend/*.test.js   # Node 22+, keine npm-Pakete / no npm packages
 ```
 
-Jeder Push auf `main` und jeder Pull Request führt `go vet`, `go test` und die Frontend-Tests in GitHub Actions aus.
-Every push to `main` and every pull request runs `go vet`, `go test` and the frontend tests in GitHub Actions.
+Jeder Push auf `main` und jeder Pull Request führt `go vet`, `go test`, `govulncheck` und die Frontend-Tests in GitHub Actions aus, dazu jeden Montag ein Lauf, damit neue Schwachstellen auch ohne Push auffallen.
+Every push to `main` and every pull request runs `go vet`, `go test`, `govulncheck` and the frontend tests in GitHub Actions, plus a run every Monday, so new advisories show up without a push.
 
 ### Projektstruktur / Project Structure
 
@@ -122,7 +123,7 @@ ct_band_updater/
 ├── .github/
 │   └── workflows/
 │       ├── release.yml   # CI/CD: tests, then macOS + Windows build on tag push
-│       └── test.yml      # CI: go vet, go test, node --test on push, PR and release
+│       └── test.yml      # CI: go vet, go test, govulncheck, node --test on push, PR, release and weekly
 ├── docs/
 │   └── index.html        # GitHub Pages landing page
 ├── frontend/
