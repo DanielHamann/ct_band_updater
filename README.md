@@ -132,7 +132,8 @@ ct_band_updater/
 │   ├── helpers.js        # Pure helpers (dates, escaping, person filter)
 │   └── helpers.test.js   # Tests of the helpers (node --test)
 ├── main.go               # Wails entry point
-├── app.go                # Backend methods (exposed to frontend)
+├── app.go                # Backend methods (exposed to frontend), one place for the ChurchTools client
+├── app_test.go           # Tests of the App methods (fake client, temp data file)
 ├── ctapi.go              # ChurchTools REST API + assignment logic
 ├── ctapi_test.go         # Tests of the update run (fake client)
 ├── ctclient_test.go      # Tests of the HTTP client (local test server)
