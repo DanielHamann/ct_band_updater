@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -12,18 +13,36 @@ type App struct {
 	ctx       context.Context
 	store     *DataStore
 	newClient func(ctURL, apiKey string) CTClient
+	out       runOutput
 }
 
-// NewApp uses the data file, the system keyring and the real ChurchTools API.
+// runOutput is where RunUpdate sends its log lines (run:log) and its
+// result (run:done) for the frontend.
+type runOutput interface {
+	Log(msg string)
+	Done(result RunResult)
+}
+
+// wailsOutput sends a run's output to the frontend as Wails events.
+type wailsOutput struct{ app *App }
+
+func (o wailsOutput) Log(msg string)        { runtime.EventsEmit(o.app.ctx, "run:log", msg) }
+func (o wailsOutput) Done(result RunResult) { runtime.EventsEmit(o.app.ctx, "run:done", result) }
+
+// NewApp uses the data file, the system keyring, the real ChurchTools API
+// and Wails events.
 func NewApp() *App {
-	return newApp(NewDataStore(), func(ctURL, apiKey string) CTClient {
+	a := newApp(NewDataStore(), func(ctURL, apiKey string) CTClient {
 		return NewCTClient(ctURL, apiKey)
-	})
+	}, nil)
+	a.out = wailsOutput{app: a}
+	return a
 }
 
-// newApp keeps its data in store and talks to ChurchTools through newClient.
-func newApp(store *DataStore, newClient func(ctURL, apiKey string) CTClient) *App {
-	return &App{store: store, newClient: newClient}
+// newApp keeps its data in store, talks to ChurchTools through newClient
+// and sends the output of a run to out.
+func newApp(store *DataStore, newClient func(ctURL, apiKey string) CTClient, out runOutput) *App {
+	return &App{store: store, newClient: newClient, out: out}
 }
 
 const msgNoAPIKey = "Kein API-Schlüssel gesetzt (Einstellungen)."
@@ -157,25 +176,33 @@ func (a *App) SetTeamleiter(tl map[string]TeamleiterEntry) error {
 
 // --- Run ---
 
+// RunUpdate starts the update run in the background. It sends run:log lines
+// and exactly one run:done, even if the run fails or panics, so the
+// frontend can enable its button again.
 func (a *App) RunUpdate() {
 	go func() {
-		logFn := func(msg string) { runtime.EventsEmit(a.ctx, "run:log", msg) }
+		result := RunResult{Errors: 1}
+		defer func() {
+			if r := recover(); r != nil {
+				a.out.Log(fmt.Sprintf("FEHLER: Abbruch durch internen Fehler: %v", r))
+				result = RunResult{Errors: 1}
+			}
+			a.out.Done(result)
+		}()
 
 		client, err := a.client()
 		if err != nil {
-			logFn("FEHLER: " + err.Error())
-			runtime.EventsEmit(a.ctx, "run:done", RunResult{Errors: 1})
+			a.out.Log("FEHLER: " + err.Error())
 			return
 		}
 
-		result := runUpdateProcess(
+		result = runUpdateProcess(
 			client,
 			a.store.GetEinsaetze(),
 			a.store.GetDienste(),
 			a.store.GetTeams(),
 			a.store.GetTeamleiter(),
-			logFn,
+			a.out.Log,
 		)
-		runtime.EventsEmit(a.ctx, "run:done", result)
 	}()
 }
