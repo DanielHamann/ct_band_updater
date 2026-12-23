@@ -26,8 +26,9 @@ jobs:
         with:
           go-version: 'stable'
 
-      - name: Install Wails
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@latest
+      - name: Install Wails (version from go.mod)
+        shell: bash
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)
 
       - name: Build universal binary (Intel + Apple Silicon)
         run: |
@@ -67,8 +68,9 @@ jobs:
       - name: Install GCC (required for CGO/Wails)
         run: choco install mingw --yes --no-progress
 
-      - name: Install Wails
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@latest
+      - name: Install Wails (version from go.mod)
+        shell: bash
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2)
 
       - name: Build
         run: wails build -ldflags "-X 'main.BuildID=${{ github.ref_name }}'"
