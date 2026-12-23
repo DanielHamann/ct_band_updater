@@ -31,6 +31,9 @@ type fakeCTClient struct {
 	masterData      *CTMasterData
 	persons         []Person
 	fetchPersonsErr error
+
+	// fetchEventsPanic makes FetchEvents panic, to test that a run always finishes.
+	fetchEventsPanic bool
 }
 
 type factUpdateCall struct {
@@ -69,6 +72,9 @@ func (f *fakeCTClient) indexOf(eventID int) int {
 }
 
 func (f *fakeCTClient) FetchEvents(from, to string) ([]CTEvent, error) {
+	if f.fetchEventsPanic {
+		panic("fake: FetchEvents")
+	}
 	if f.fetchEventsErr != nil {
 		return nil, f.fetchEventsErr
 	}
