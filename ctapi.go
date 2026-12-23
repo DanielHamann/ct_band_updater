@@ -412,6 +412,7 @@ func runUpdateProcess(
 			}
 			if err := client.UpdateEventFact(ev.ID, tlEntry.FactID, value); err != nil {
 				logFn("  FEHLER Event-Fakt: " + err.Error())
+				result.Errors++
 			} else {
 				logFn("  OK: Event-Fakt gesetzt: " + value)
 			}
