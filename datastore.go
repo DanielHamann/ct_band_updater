@@ -76,20 +76,38 @@ var defaultData = AppData{
 
 // --- DataStore ---
 
+// apiKeyStore keeps the ChurchTools API key outside data.json.
+type apiKeyStore interface {
+	Get() (string, error)
+	Set(key string) error
+	Delete() error
+}
+
+// systemKeyring stores the API key in the keychain of the operating system.
+type systemKeyring struct{}
+
+func (systemKeyring) Get() (string, error) { return keyring.Get(keyringService, keyringUsername) }
+func (systemKeyring) Set(key string) error { return keyring.Set(keyringService, keyringUsername, key) }
+func (systemKeyring) Delete() error        { return keyring.Delete(keyringService, keyringUsername) }
+
 type DataStore struct {
 	mu   sync.RWMutex
 	data AppData
 	path string
+	keys apiKeyStore
 }
 
+// NewDataStore uses ~/.ct_musikteam/data.json and the system keyring.
 func NewDataStore() *DataStore {
 	homeDir, _ := os.UserHomeDir()
 	dataDir := filepath.Join(homeDir, ".ct_musikteam")
 	os.MkdirAll(dataDir, 0700)
+	return newDataStore(filepath.Join(dataDir, "data.json"), systemKeyring{})
+}
 
-	ds := &DataStore{
-		path: filepath.Join(dataDir, "data.json"),
-	}
+// newDataStore loads the data file at path and keeps the API key in keys.
+func newDataStore(path string, keys apiKeyStore) *DataStore {
+	ds := &DataStore{path: path, keys: keys}
 	ds.load()
 	return ds
 }
@@ -176,16 +194,16 @@ func (ds *DataStore) SetCtURL(url string) error {
 }
 
 func (ds *DataStore) GetAPIKey() string {
-	key, _ := keyring.Get(keyringService, keyringUsername)
+	key, _ := ds.keys.Get()
 	return key
 }
 
 func (ds *DataStore) SetAPIKey(key string) error {
-	return keyring.Set(keyringService, keyringUsername, key)
+	return ds.keys.Set(key)
 }
 
 func (ds *DataStore) DeleteAPIKey() {
-	keyring.Delete(keyringService, keyringUsername)
+	ds.keys.Delete()
 }
 
 func (ds *DataStore) GetStoreAPIKey() bool {
@@ -199,7 +217,7 @@ func (ds *DataStore) SetStoreAPIKey(value bool) error {
 	defer ds.mu.Unlock()
 	ds.data.Settings.StoreAPIKey = value
 	if !value {
-		keyring.Delete(keyringService, keyringUsername)
+		ds.keys.Delete()
 	}
 	return ds.save()
 }
