@@ -9,9 +9,15 @@ permissions:
   contents: write
 
 jobs:
+  # ── Tests for the tagged commit ─────────────────────────────────────────
+  test:
+    name: Test
+    uses: ./.github/workflows/test.yml
+
   # ── macOS Universal Binary ──────────────────────────────────────────────
   build-macos:
     name: Build macOS
+    needs: test
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,6 +55,7 @@ jobs:
   # ── Windows 64-bit ──────────────────────────────────────────────────────
   build-windows:
     name: Build Windows
+    needs: test
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

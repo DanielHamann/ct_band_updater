@@ -120,8 +120,8 @@ Every push to `main` and every pull request runs `go vet` and `go test` in GitHu
 ct_band_updater/
 ├── .github/
 │   └── workflows/
-│       ├── release.yml   # CI/CD: macOS + Windows build on tag push
-│       └── test.yml      # CI: go vet + go test on push and PR
+│       ├── release.yml   # CI/CD: tests, then macOS + Windows build on tag push
+│       └── test.yml      # CI: go vet + go test on push, PR and release
 ├── docs/
 │   └── index.html        # GitHub Pages landing page
 ├── frontend/
@@ -134,6 +134,7 @@ ct_band_updater/
 ├── ctapi_test.go         # Tests of the update run (fake client)
 ├── ctclient_test.go      # Tests of the HTTP client (local test server)
 ├── datastore.go          # JSON persistence + keychain integration
+├── datastore_test.go     # Tests of the data file and keychain (temp dir, fake keyring)
 ├── buildinfo.go          # Build ID (injected via ldflags)
 ├── wails.json            # Wails configuration
 └── build.sh              # macOS build + DMG script
@@ -146,8 +147,8 @@ git tag v1.0
 git push origin v1.0
 ```
 
-GitHub Actions baut automatisch macOS (Universal DMG) + Windows (ZIP) und veröffentlicht das Release.
-GitHub Actions automatically builds macOS (Universal DMG) + Windows (ZIP) and publishes the release.
+GitHub Actions führt zuerst die Tests aus, baut dann macOS (Universal DMG) + Windows (ZIP) und veröffentlicht das Release. Schlägt ein Test fehl, entsteht kein Release.
+GitHub Actions first runs the tests, then builds macOS (Universal DMG) + Windows (ZIP) and publishes the release. If a test fails, no release is created.
 
 ---
 
