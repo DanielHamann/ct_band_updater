@@ -109,10 +109,11 @@ wails build
 # Tests (ohne Netzwerk / no network needed)
 go vet ./...
 go test ./...
+node --test frontend/*.test.js   # Node 22+, keine npm-Pakete / no npm packages
 ```
 
-Jeder Push auf `main` und jeder Pull Request führt `go vet` und `go test` in GitHub Actions aus.
-Every push to `main` and every pull request runs `go vet` and `go test` in GitHub Actions.
+Jeder Push auf `main` und jeder Pull Request führt `go vet`, `go test` und die Frontend-Tests in GitHub Actions aus.
+Every push to `main` and every pull request runs `go vet`, `go test` and the frontend tests in GitHub Actions.
 
 ### Projektstruktur / Project Structure
 
@@ -121,13 +122,15 @@ ct_band_updater/
 ├── .github/
 │   └── workflows/
 │       ├── release.yml   # CI/CD: tests, then macOS + Windows build on tag push
-│       └── test.yml      # CI: go vet + go test on push, PR and release
+│       └── test.yml      # CI: go vet, go test, node --test on push, PR and release
 ├── docs/
 │   └── index.html        # GitHub Pages landing page
 ├── frontend/
 │   ├── index.html        # UI (Tabs + Modals)
 │   ├── style.css         # Glassmorphism design
-│   └── app.js            # Frontend logic
+│   ├── app.js            # Frontend logic (DOM)
+│   ├── helpers.js        # Pure helpers (dates, escaping, person filter)
+│   └── helpers.test.js   # Tests of the helpers (node --test)
 ├── main.go               # Wails entry point
 ├── app.go                # Backend methods (exposed to frontend)
 ├── ctapi.go              # ChurchTools REST API + assignment logic

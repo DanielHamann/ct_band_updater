@@ -1,5 +1,7 @@
 'use strict';
 
+import { isValidDate, formatDateDE, escHtml, filterPersonsByName } from './helpers.js';
+
 // ── State ──────────────────────────────────────────────────────────────────
 let state = {
   teams: [],
@@ -916,12 +918,10 @@ function openPersonModal(currentId, callback) {
 }
 
 function filterPersons(query) {
-  query = query.toLowerCase();
   const list = document.getElementById('person-list');
   list.innerHTML = '';
 
-  state.persons
-    .filter(p => p.name.toLowerCase().includes(query))
+  filterPersonsByName(state.persons, query)
     .forEach(p => {
       const li = document.createElement('li');
       li.dataset.id = String(p.id);
@@ -960,18 +960,6 @@ document.getElementById('person-modal').addEventListener('click', e => {
 });
 
 // ── Helpers ────────────────────────────────────────────────────────────────
-function isValidDate(s) {
-  return /^\d{2}\.\d{2}\.\d{4}$/.test(s) && !isNaN(Date.parse(s.split('.').reverse().join('-')));
-}
-
-function formatDateDE(d) {
-  return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
-}
-
-function escHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
 function showStatus(id, msg, isError = false) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -979,3 +967,28 @@ function showStatus(id, msg, isError = false) {
   el.style.color = isError ? '#ff3b30' : '#34c759';
   setTimeout(() => { el.textContent = ''; el.style.color = ''; }, 3000);
 }
+
+// app.js is an ES module: expose the handlers that index.html calls inline.
+Object.assign(window, {
+  addManualEinsatz,
+  addSelectedEvents,
+  addTeam,
+  clearPersonSelection,
+  closeAddTeamModal,
+  closePersonModal,
+  closeRemoveTeamModal,
+  closeSGModal,
+  confirmAddTeams,
+  confirmPersonSelection,
+  confirmServiceGroups,
+  fetchPersons,
+  filterPersons,
+  loadDiensteFromCT,
+  loadEventsForPicker,
+  loadFactsForTeamleiter,
+  removeTeam,
+  runUpdate,
+  saveSettings,
+  toggleKeyVisibility,
+  updateAddTeamInputs,
+});
