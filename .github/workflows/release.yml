@@ -24,7 +24,9 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: 'stable'
+          # Wails v2.13.0 cannot generate bindings with Go 1.27 ("package
+          # context without types"), so release builds stay on Go 1.26.
+          go-version: '1.26'
 
       - name: Install Wails (version from go.mod)
         shell: bash
@@ -63,7 +65,9 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: 'stable'
+          # Wails v2.13.0 cannot generate bindings with Go 1.27 ("package
+          # context without types"), so release builds stay on Go 1.26.
+          go-version: '1.26'
 
       - name: Install GCC (required for CGO/Wails)
         run: choco install mingw --yes --no-progress
