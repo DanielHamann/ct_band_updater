@@ -24,6 +24,13 @@ type fakeCTClient struct {
 	addSlotsErr    map[int]error
 	updateReqErr   map[int]error
 	updateFactErr  map[int]error
+
+	// Read-only data for the App tests (app_test.go).
+	eventFacts      map[int][]EventFactDisplay
+	facts           []CTFactDefinition
+	masterData      *CTMasterData
+	persons         []Person
+	fetchPersonsErr error
 }
 
 type factUpdateCall struct {

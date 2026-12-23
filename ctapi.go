@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -15,9 +16,11 @@ import (
 
 var httpClient = &http.Client{Timeout: 30 * time.Second}
 
+const msgNoCtURL = "Bitte zuerst die ChurchTools-URL in den Einstellungen speichern."
+
 func doRequest(method, rawURL, apiKey, body string) ([]byte, error) {
 	if !strings.HasPrefix(rawURL, "http://") && !strings.HasPrefix(rawURL, "https://") {
-		return nil, fmt.Errorf("Bitte zuerst die ChurchTools-URL in den Einstellungen speichern.")
+		return nil, errors.New(msgNoCtURL)
 	}
 
 	var bodyReader io.Reader
